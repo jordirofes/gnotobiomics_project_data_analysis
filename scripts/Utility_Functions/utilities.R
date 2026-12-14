@@ -1056,3 +1056,36 @@ lollipop_compare_enrich <- function(enrich_1, enrich_2,
     # plot_grid(p_d, plot_grid(venn_plot, nrow = 8, ncol = 1), 
     #           rel_widths = c(7, 1))
 }
+
+fold_change_calc <- function (data, model_matrix, contrs, geometric_mean = TRUE, 
+          log2_dt = TRUE) 
+{
+    if (log2_dt & !geometric_mean) {
+        data <- 2^data
+    }
+    else if (!log2_dt & geometric_mean) {
+        data <- log2(data)
+    }
+    contrast_matrix <- limma::makeContrasts(levels = model_matrix, 
+                                     contrasts = contrs)
+    sample_contrast <- model_matrix %*% contrast_matrix
+    fold_changes <- apply(sample_contrast, 2, function(contrast) {
+        sample_pos <- as.vector(contrast > 0)
+        sample_neg <- as.vector(contrast < 0)
+        if (geometric_mean) {
+            fold_change <- apply(data, 1, function(protein) {
+                mean(as.numeric(protein[sample_pos]), na.rm = TRUE) - 
+                    mean(as.numeric(protein[sample_neg]), na.rm = TRUE)
+            })
+        }
+        else {
+            fold_change <- apply(data, 1, function(protein) {
+                log2(mean(as.numeric(protein[sample_pos]), na.rm = TRUE)/mean(as.numeric(protein[sample_neg]), 
+                                                                              na.rm = TRUE))
+            })
+        }
+        return(fold_change)
+    })
+    fold_changes <- as.data.frame(fold_changes)
+    fold_changes
+}

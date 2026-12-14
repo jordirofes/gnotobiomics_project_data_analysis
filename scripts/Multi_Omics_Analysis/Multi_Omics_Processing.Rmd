@@ -103,7 +103,7 @@ gfcv_exp_list_proc <- lapply(names(gfcv_exp_list), function(mae_exp_name){
         assay_dt <- assay(mae_exp)
         assay_dt <- assay_dt + min(assay_dt[assay_dt != 0], na.rm = TRUE)/10
         
-        fold_change_dt <- ProteoNet:::fold_change_calc(data = assay_dt, 
+        fold_change_dt <- fold_change_calc(data = assay_dt, 
                                      model_matrix = mod_mat, 
                                      contrs = ctrs_list, log2_dt = FALSE, 
                                      geometric_mean = TRUE)
@@ -190,7 +190,7 @@ lima_exp_list_proc <- lapply(names(lima_exp_list), function(mae_exp_name){
         assay_dt <- assay(mae_exp)
         assay_dt <- assay_dt + min(assay_dt[assay_dt != 0], na.rm = TRUE)/10
         
-        fold_change_dt <- ProteoNet:::fold_change_calc(data = assay_dt, 
+        fold_change_dt <- fold_change_calc(data = assay_dt, 
                                      model_matrix = mod_mat, 
                                      contrs = ctrs_list, log2_dt = FALSE, 
                                      geometric_mean = TRUE)
